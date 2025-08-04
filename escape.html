@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>채은서 방탈출 게임</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Arial', sans-serif;
+      background-color: #000;
+      color: #fff;
+      text-align: center;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    .scene {
+      display: none;
+      padding: 40px;
+    }
+    .active {
+      display: block;
+      animation: fadeIn 1s;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .button, .choice {
+      background-color: #ff69b4;
+      color: #fff;
+      padding: 10px 20px;
+      margin: 10px;
+      border: none;
+      border-radius: 10px;
+      font-size: 18px;
+      cursor: pointer;
+      width: 80%;
+      max-width: 300px;
+      margin: 10px auto;
+    }
+    .img-choice {
+      width: 40%;
+      max-width: 150px;
+      margin: 10px;
+      border: 3px solid transparent;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .img-choice:hover {
+      border-color: #ff69b4;
+    }
+    .final {
+      font-size: 48px;
+      color: gold;
+      animation: bounce 2s infinite;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-15px); }
+    }
+    #timer {
+      font-size: 30px;
+      color: red;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <!-- 게임 시작 버튼 -->
+  <button class="button" onclick="startGame()">게임 시작</button>
+  <audio id="backgroundMusic" loop>
+    <source src="https://upload.wikimedia.org/wikipedia/commons/4/4e/Mozart_-_Eine_kleine_Nachtmusik_-_1st_movement.ogg" type="audio/ogg">
+  </audio>
+  <audio id="bombSound" src="https://www.soundjay.com/button/beep-07.wav"></audio> <!-- 폭탄 소리 -->
+  <audio id="successSound" src="https://www.soundjay.com/button/beep-04.wav"></audio> <!-- 박수 소리 -->
+
+  <div id="timer"></div>
+
+  <!-- 게임 씬 -->
+  <div class="scene active" id="scene0">
+    <h1>🎭 직쏘 등장</h1>
+    <p>채은서, 네가 선물을 받고 싶다면...</p>
+    <p><strong>퀴즈를 맞춰라.</strong> 틀리면... 영원히 뽀짝이!</p>
+    <button class="button" onclick="nextScene(1)">게임을 시작하지</button>
+  </div>
+
+  <!-- 문제 1: 지우 옷 -->
+  <div class="scene" id="scene1">
+    <h2>🧥 Stage 1: 옷가게</h2>
+    <p>우리가 신림역에서 마지막으로 만났던 날 입은 지우의 옷은?</p>
+    <button class="choice" onclick="checkAnswer('하늘색 셔츠', 'scene2')">1. 하늘색 셔츠</button>
+    <button class="choice" onclick="checkAnswer('검은색 니트')">2. 검은색 니트</button>
+    <button class="choice" onclick="checkAnswer('하얀색 셔츠')">3. 하얀색 셔츠</button>
+    <button class="choice" onclick="checkAnswer('회색 니트')">4. 회색 니트</button>
+  </div>
+
+  <!-- 문제 2: 예원 옷 -->
+  <div class="scene" id="scene2">
+    <h2>🧥 Stage 2: 예원 옷</h2>
+    <p>그렇다면 예원이가 입었던 옷은?</p>
+    <button class="choice" onclick="checkAnswer('하얀색 니트', 'scene3')">1. 하얀색 니트</button>
+    <button class="choice" onclick="checkAnswer('남색 셔츠')">2. 남색 셔츠</button>
+    <button class="choice" onclick="checkAnswer('초록색 후드티')">3. 초록색 후드티</button>
+    <button class="choice" onclick="checkAnswer('하얀색 셔츠')">4. 하얀색 셔츠</button>
+  </div>
+
+  <!-- 문제 3: 피아노 -->
+  <div class="scene" id="scene3">
+    <h2>🎹 Stage 3: 피아노 방</h2>
+    <p>이 동영상에서 은서가 치고 있는 곡은?</p>
+    <button class="button" onclick="showVideoRequest()">동영상 보기</button>
+    <button class="choice" onclick="checkAnswer('아기상어', 'scene4')">1. 아기상어</button>
+    <button class="choice" onclick="checkAnswer('뽀로로')">2. 뽀로로</button>
+    <button class="choice" onclick="checkAnswer('삐약삐약병아리')">3. 삐약삐약병아리</button>
+  </div>
+
+  <!-- 문제 4: 인형방 -->
+  <div class="scene" id="scene4">
+    <h2>🧸 Stage 4: 인형방</h2>
+    <p>은서가 떠난 뒤 우리의 심정은?</p>
+    <img src="https://via.placeholder.com/100x100.png?text=😊" class="img-choice" onclick="alert('하하 귀찮은 놈이 없어졌다!')">
+    <img src="https://via.placeholder.com/100x100.png?text=😭" class="img-choice" onclick="nextScene(5)">
+  </div>
+
+  <!-- 문제 5: 선물 선택 -->
+  <div class="scene" id="scene5">
+    <h2>🎁 Stage 5: 선물 선택</h2>
+    <p>우리는 어떤 선물을 준비했을까? 은서가 고를 차례야!</p>
+    <button class="choice" onclick="checkGift('해바라기씨', 'scene6')">1. 해바라기씨</button>
+    <button class="choice" onclick="wrongChoice()">2. 카메라</button>
+    <button class="choice" onclick="wrongChoice()">3. 현금다발</button>
+    <button class="choice" onclick="wrongChoice()">4. 코코넛 브라</button>
+  </div>
+
+  <!-- 문제 6: 햄스터 방 -->
+  <div class="scene" id="scene6">
+    <h2>🐹 Final Stage: 햄스터 방</h2>
+    <p>거대한 뽀짝이가 문을 막고 있다!</p>
+    <p>뭐를 줄까?</p>
+    <button class="choice" onclick="checkAnswer('해바라기씨', 'scene7')">해바라기씨를 줄까?</button>
+    <button class="choice" onclick="incorrectChoice()">지나칠까?</button>
+  </div>
+
+  <!-- 최종 축하 -->
+  <div class="scene" id="scene7">
+    <h1 class="final">🎉 은서야 생일 축하해!!! 🎉</h1>
+    <p>거대한 햄스터가 문을 열어주었고,</p>
+    <p>그 뒤에는 금은보화와 행복이 기다리고 있었다 ✨</p>
+  </div>
+
+  <script>
+    let timer;
+    let timeLeft = 600; // 10분 = 600초
+
+    function updateTimer() {
+      const minutes = Math.floor(timeLeft / 60);
+      const seconds = timeLeft % 60;
+      document.getElementById('timer').textContent = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+      timeLeft--;
+      if (timeLeft < 0) {
+        alert("폭탄 소리와 함께 게임이 종료되었습니다! 은서의 생일 선물은 우리가 가질게!");
+        document.getElementById("bombSound").play();
+        location.reload(); // 게임 종료 후 새로 고침
+      }
+    }
+
+    function startTimer() {
+      timer = setInterval(updateTimer, 1000);
+    }
+
+    function nextScene(n) {
+      document.querySelectorAll('.scene').forEach(el => el.classList.remove('active'));
+      document.getElementById(`scene${n}`).classList.add('active');
+      if
